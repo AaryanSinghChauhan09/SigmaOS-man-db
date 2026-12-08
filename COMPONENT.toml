@@ -1,0 +1,16 @@
+[component]
+name = "SigmaOS-man-db"
+tier = 3
+stability = "beta"
+language = "rust"
+description = "Manual page system: mandb index, man page lookup, roff-subset renderer, whatis/apropos"
+upstream = []
+
+[contract]
+provides = ["sigmaos-man","sigmaos-mandb","sigmaos-whatis","sigmaos-apropos"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "cargo test"
+next_milestone = "runtime integration"

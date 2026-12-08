@@ -1,0 +1,19 @@
+[package]
+name = "SigmaOS-man-db"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Manual page system: mandb index, man page lookup, roff-subset renderer, whatis/apropos"
+
+[lib]
+name = "sigmaos_man"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sigmaos-man"
+path = "src/main.rs"
+
+[dependencies]
+flate2 = "1"
+
+[workspace]
