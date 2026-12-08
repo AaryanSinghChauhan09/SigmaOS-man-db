@@ -324,6 +324,19 @@ fn unescape(s: &str) -> String {
     while let Some(c) = chars.next() {
         if c == '\\' {
             match chars.next() {
+                Some('*') => {
+                    // \*(xx string reference — consume the (name) part
+                    if chars.peek() == Some(&'(') {
+                        chars.next();
+                        for c2 in chars.by_ref() {
+                            if c2 == ')' {
+                                break;
+                            }
+                        }
+                    }
+                }
+                Some('$') => r.push(' '),
+                Some('"') => return r, // roff comment: rest of line ignored
                 Some('\\') => r.push('\\'),
                 Some('-') => r.push('-'),
                 Some('&') => {}
