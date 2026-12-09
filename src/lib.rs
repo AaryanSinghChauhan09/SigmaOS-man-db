@@ -113,10 +113,17 @@ pub fn parse_page(path: &Path) -> Result<ManPage, ManError> {
             .unwrap_or_default();
     }
     if section.is_empty() {
+        // parent dir is conventionally man<N> — strip the "man" prefix
         section = path
             .parent()
             .and_then(|p| p.file_name())
-            .map(|s| s.to_string_lossy().into_owned())
+            .map(|s| {
+                let s = s.to_string_lossy();
+                s.strip_prefix("man")
+                    .filter(|r| !r.is_empty())
+                    .unwrap_or(&s)
+                    .to_string()
+            })
             .unwrap_or_default();
     }
     // lowercase name for lookup
@@ -195,18 +202,17 @@ pub fn lookup<'a>(
     section: Option<&str>,
 ) -> Option<&'a ManPage> {
     if let Some(sec) = section {
-        if let Some(p) = idx.get(&format!("{name}({sec})")) {
+        // man -s N name: only that section is eligible — no cross-section
+        // fallback (real man reports "No manual entry" instead)
+        return idx.get(&format!("{name}({sec})"));
+    }
+    // exact any-section, then any page with this name
+    for p in idx.values() {
+        if p.name == name {
             return Some(p);
         }
     }
-    // exact any-section
-    for (k, p) in idx {
-        if p.name == name && section.is_none() {
-            return Some(p);
-        }
-        let _ = k;
-    }
-    idx.values().find(|p| p.name == name)
+    None
 }
 
 /// Render a man page to plain text: strip roff requests, handle the
@@ -423,6 +429,29 @@ mod tests {
         assert!(out.contains("x - x cmd"));
         assert!(out.contains("verbose mode"));
         assert!(!out.contains(".SH"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn section_from_man_dir_and_lookup_respects_section_aaa() {
+        // Arrange — page without .TH section inside a man3 dir
+        let d = std::env::temp_dir().join(format!("sman4{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join("man3")).unwrap();
+        let p = d.join("man3/printf.3");
+        fs::write(&p, ".TH PRINTF 3\n.SH NAME\nprintf \\- format output\n").unwrap();
+        let pg = parse_page(&p).unwrap();
+        // Act & Assert — section comes from .TH here; also test fallback
+        assert_eq!(pg.section, "3");
+        let p2 = d.join("man3/other.3");
+        fs::write(&p2, ".SH NAME\nother \\- other cmd\n").unwrap();
+        let pg2 = parse_page(&p2).unwrap();
+        assert_eq!(pg2.section, "3"); // man3 -> "3", not "man3"
+                                      // lookup with explicit section must not cross sections
+        let mut idx = BTreeMap::new();
+        idx.insert("printf(3)".to_string(), pg);
+        assert!(lookup(&idx, "printf", Some("1")).is_none());
+        assert!(lookup(&idx, "printf", Some("3")).is_some());
         let _ = fs::remove_dir_all(&d);
     }
 
