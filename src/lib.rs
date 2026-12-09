@@ -206,13 +206,8 @@ pub fn lookup<'a>(
         // fallback (real man reports "No manual entry" instead)
         return idx.get(&format!("{name}({sec})"));
     }
-    // exact any-section, then any page with this name
-    for p in idx.values() {
-        if p.name == name {
-            return Some(p);
-        }
-    }
-    None
+    // exact any-section
+    idx.values().find(|p| p.name == name)
 }
 
 /// Render a man page to plain text: strip roff requests, handle the
