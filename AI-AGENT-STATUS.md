@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-man-db
 - **Description:** Manual page system: mandb index, man page lookup, roff-subset renderer, whatis/apropos
-- **Implementation:** Rust crate — 2 source file(s), ~713 LOC
+- **Implementation:** Rust crate — 2 source file(s), ~737 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** docs: add AI-AGENT-STATUS.md (generated working/connection status + agent rules) (74 minutes ago)
+- **Last commit:** clippy: use Iterator::find in lookup (2 hours ago)
 - **Working tree:** clean
 
 ## Connection status
