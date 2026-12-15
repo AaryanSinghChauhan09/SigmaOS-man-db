@@ -8,16 +8,21 @@ use std::process::ExitCode;
 
 use sigmaos_man::{build_index, default_roots, lookup, render, search};
 
+const USAGE: &str = "usage:\n\
+     \x20 sigmaos-man <name>[.<section>]   show manual page\n\
+     \x20 sigmaos-mandb [--dir DIR]...      rebuild the index (default: system manpath)\n\
+     \x20 sigmaos-whatis <name>             one-line description\n\
+     \x20 sigmaos-apropos <keyword>         search descriptions\n\
+     \x20 index db: $SIGMAOS_MAN_DB or ~/.cache/sigmaos/man.db";
+
 fn usage() -> ! {
-    eprintln!(
-        "usage:\n\
-         \x20 sigmaos-man <name>[.<section>]   show manual page\n\
-         \x20 sigmaos-mandb [--dir DIR]...      rebuild the index (default: system manpath)\n\
-         \x20 sigmaos-whatis <name>             one-line description\n\
-         \x20 sigmaos-apropos <keyword>         search descriptions\n\
-         \x20 index db: $SIGMAOS_MAN_DB or ~/.cache/sigmaos/man.db"
-    );
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn db_path() -> PathBuf {
@@ -253,6 +258,11 @@ fn main() -> ExitCode {
             None => usage(),
         },
     };
+    // --help/-h anywhere in the operand list prints usage and exits 0,
+    // for every subcommand (man, mandb, whatis, apropos).
+    if rest.iter().any(|a| a == "-h" || a == "--help") {
+        help();
+    }
     // sigmaos-man multicall: `sigmaos-man mandb|whatis|apropos ...`
     if matches!(prog.as_str(), "man" | "sigmaos-man") {
         if let Some(sub) = rest.first() {
@@ -269,7 +279,7 @@ fn main() -> ExitCode {
         "mandb" | "sigmaos-mandb" => cmd_mandb(rest),
         "whatis" | "sigmaos-whatis" => cmd_whatis(rest),
         "apropos" | "sigmaos-apropos" => cmd_apropos(rest),
-        "-h" | "--help" | "help" => usage(),
+        "-h" | "--help" | "help" => help(),
         other => {
             eprintln!("sigmaos-man-db: unknown subcommand {other}");
             usage();
