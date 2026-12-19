@@ -1,6 +1,6 @@
 ---
 name: sigmaos-man-db-maintenance
-description: Maintain SigmaOS-man-db (system): Manual page system: mandb index, man page lookup, roff-subset renderer, whatis/apropos
+description: "Maintain SigmaOS-man-db (system): Manual page system: mandb index, man page lookup, roff-subset renderer, whatis/apropos"
 ---
 
 # SigmaOS-man-db Maintenance & Parity Skill
