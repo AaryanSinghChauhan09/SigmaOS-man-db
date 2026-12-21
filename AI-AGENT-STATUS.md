@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-man-db
 - **Description:** Manual page system: mandb index, man page lookup, roff-subset renderer, whatis/apropos
-- **Implementation:** Rust crate — 2 source file(s), ~747 LOC
+- **Implementation:** Rust — 3 source file(s), ~796 LOC + 1 shell script(s), ~79 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** docs(contributing): replace stub with fleet-standard guide (2026-12-21)
