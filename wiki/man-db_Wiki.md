@@ -6,7 +6,7 @@ Manual page system: mandb index, man page lookup, roff-subset renderer, whatis/a
 
 SigmaOS-man-db is a SigmaOS component. **Language:** rust · **Tier:** 3 · **Stability:** beta
 
-**Provides:** `sigmaos-man` `sigmaos-mandb` `sigmaos-whatis` `sigmaos-apropos`
+**Provides:** `sigmaos-man`, `sigmaos-mandb`, `sigmaos-whatis`, `sigmaos-apropos`
 
 **Depends on:** (none)
 
